@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Expo · Robot Lab 06</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#17243c;--muted:#60748e;--accent:#176c78;--line:#d5e0e8;--bg:#edf3f7}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}
+.shell{max-width:980px;margin:auto;padding:20px 16px 48px}
+header{background:#102e46;border-radius:20px;color:white;padding:25px 26px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 12px 30px #132f4615}
+.brand{font-size:12px;font-weight:800;letter-spacing:2px;color:#90e6d9}h1{font-size:clamp(28px,5vw,41px);line-height:1.1;margin:7px 0 10px}header p{margin:0;color:#d1e4eb}header .stamp{font-size:42px}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin:17px 0}
+button,select,input[type=text],input[type=number],textarea{font:inherit;color:var(--ink);border:1px solid #becdd8;background:white;border-radius:10px;padding:10px 13px}
+button{cursor:pointer;min-height:42px;font-weight:650}button:hover{border-color:var(--accent);background:#e2f2f1}button[aria-current=page],.primary{background:var(--accent);border-color:var(--accent);color:white}button[aria-current=page]:hover,.primary:hover{background:#105663}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #edac48;outline-offset:2px}
+nav button{font-size:14px;flex:1}
+section[hidden]{display:none}
+h2{font-size:24px;line-height:1.2;margin:20px 0 8px}h3{margin:0 0 8px;font-size:18px}
+p{margin:8px 0}.lead,.muted{color:var(--muted)}
+.panel,.question,.ticket,.card{background:white;border:1px solid #dae4ed;border-radius:15px;padding:16px;margin:10px 0}
+.ticket{border-left:5px solid var(--accent);background:#fff;font-size:18px}.ticket small{display:block;color:var(--muted);font-weight:700;font-size:12px;letter-spacing:1px;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid .question{margin:0}
+.question label{display:flex;gap:9px;align-items:center;border:1px solid transparent;border-radius:8px;padding:7px 8px;margin:3px 0;cursor:pointer}
+.question label:hover{background:#edf5f5}input[type=radio],input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex:0 0 auto}
+.question.correct{border-color:#6cbd9c;background:#f0fbf5}.question.incorrect{border-color:#e4b496;background:#fff7ef}
+.qfeedback{color:#425a64;font-size:14px;font-weight:600;margin:6px 0 0}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+output{display:block;font-weight:700;margin:10px 0;color:var(--accent);min-height:22px}
+details{margin-top:12px}summary{cursor:pointer;color:var(--accent);font-weight:650}
+.project{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:12px}
+.project>.panel{margin:0}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fields label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:650}.fields label.full{grid-column:1/-1}.fields input,.fields select{width:100%;min-width:0}
+.ability-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:14px}.ability-grid label{display:flex;align-items:center;gap:6px;padding:5px}
+.preview{display:flex;align-items:center;flex-direction:column;background:#e5f1f3;border-radius:12px;padding:13px 10px;overflow:hidden}
+.robot{--paint:#32a9a0;position:relative;width:194px;height:202px;margin:9px auto 18px;filter:drop-shadow(0 6px 2px #14334b20)}
+.robot .antenna{position:absolute;height:34px;width:7px;background:#486477;left:93px;top:0;border-radius:4px}.robot .antenna:before{content:"";position:absolute;width:18px;height:18px;background:#f6bf55;left:-5px;top:-4px;border:2px solid #39596e;border-radius:50%}
+.robot .head{position:absolute;left:35px;top:28px;width:124px;height:81px;background:var(--paint);border:4px solid #28485d;border-radius:22px;z-index:2;display:grid;place-items:center}
+.robot .face{width:93px;height:45px;border-radius:16px;background:#173248;display:flex;align-items:center;justify-content:space-evenly}.face i{width:12px;height:15px;background:#e0ffff;border-radius:8px;box-shadow:0 0 9px #81fcf4}
+.robot .body{position:absolute;top:104px;left:44px;width:106px;height:70px;border:4px solid #28485d;background:var(--paint);border-radius:16px;z-index:1;display:grid;place-items:center}
+.robot .battery{width:43px;height:20px;background:#eafcfa;border:2px solid #28485d;border-radius:4px;position:relative;display:grid;place-items:center;color:#28485d;font-size:10px;font-weight:900}.robot .battery:after{content:"";position:absolute;right:-5px;width:4px;height:9px;background:#28485d}
+.robot .arm{position:absolute;top:117px;width:27px;height:53px;border:4px solid #28485d;background:var(--paint);border-radius:14px}.arm.left{left:18px;transform:rotate(15deg)}.arm.right{right:18px;transform:rotate(-15deg)}
+.robot .foot{position:absolute;top:166px;width:42px;height:31px;border:4px solid #28485d;background:#4f6478;border-radius:8px}.foot.left{left:46px}.foot.right{right:46px}
+.robot[data-base=tracks] .foot{width:71px;height:28px;border-radius:20px;top:171px;background:repeating-linear-gradient(90deg,#52697b 0 8px,#314b5d 8px 13px)}.robot[data-base=tracks] .foot.left{left:23px}.robot[data-base=tracks] .foot.right{right:23px}
+.robot[data-base=wheels] .foot{width:39px;height:39px;border-radius:50%;top:165px;box-shadow:inset 0 0 0 6px #87a4b0}.robot[data-base=legs] .foot{height:39px;top:162px;background:var(--paint)}
+#cardName{font-weight:800;font-size:22px;word-break:break-word;text-align:center}.specs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;margin:12px 0 3px}.specs div{text-align:center;background:#fff;border-radius:8px;padding:8px 4px;font-size:12px;color:var(--muted)}.specs b{display:block;font-size:16px;color:var(--ink)}
+#cardAbilities{font-size:14px;text-align:center;min-height:24px}textarea{width:100%;resize:vertical;min-height:115px} .linecheck label{display:flex;align-items:center;gap:8px;margin:9px 0}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metrics .card{text-align:center;margin:0;padding:13px 5px}.metrics strong{display:block;font-size:24px;color:var(--accent)}
+.next{margin:20px 0 0;display:flex;justify-content:flex-end}footer{margin-top:30px;font-size:13px;color:var(--muted)}
+@media(max-width:670px){.shell{padding:10px 10px 35px}header{padding:17px}.grid,.project{grid-template-columns:1fr}nav button{flex:1 0 29%}.panel,.question{padding:13px}.stamp{display:none}.fields{gap:7px}.specs b{font-size:14px}}
+</style>
+</head>
+<body><div class="shell">
+<header><div><div class="brand">ROBOT LAB / 06</div><h1>Robot Expo</h1><p>Финальная миссия. Создай робота и представь его на английском.</p></div><div class="stamp" aria-hidden="true">🏁</div></header>
+<nav aria-label="Разделы урока"></nav>
+<main>
+<section id="start">
+<h2>Ready for the Expo?</h2><p class="lead">Представь робота, которого придумал дома. Назови его характеристики и сравни с одним роботом из предыдущего урока.</p>
+<div class="panel"><h3>Race results</h3><div class="metrics" id="oldRobots"></div>
+<p>Which robot is faster? Which robot is lighter?</p><p><strong>Спроси преподавателя</strong> о скорости или весе одного из роботов.</p><details><summary>Подсказка</summary><p>… is faster / lighter than … . Which robot is heavier, … or …?</p></details></div>
+<div class="next"><button class="primary" data-next="read">Приглашение →</button></div>
+</section>
+<section id="read" hidden>
+<h2>Read your invitation</h2><p class="lead">Прочитай сообщение и ответь на три вопроса.</p>
+<div class="ticket"><small>MESSAGE FROM THE EXPO TEAM</small>Hi! Welcome to Robot Expo!<br>The expo is on Saturday, at the robotics club. Bring your robot and a picture of it. Show us what your robot can do. You can also ask other teams about their robots. See you there!</div>
+<div class="quiz grid"></div><div class="controls"><button class="primary" data-check="read">Проверить</button><button data-reset="read">Заново</button></div><output aria-live="polite"></output><div class="next"><button class="primary" data-next="review">Повторение →</button></div>
+</section>
+<section id="review" hidden>
+<h2>Final challenge</h2><p class="lead">Восемь заданий по темам уроков 1–5. Попробуй сначала самостоятельно.</p>
+<div class="quiz grid"></div><div class="controls"><button class="primary" data-check="review">Проверить</button><button data-reset="review">Заново</button></div><output aria-live="polite"></output><div class="next"><button class="primary" data-next="listen">Сигнал →</button></div>
+</section>
+<section id="listen" hidden>
+<h2>Announcement</h2><p class="lead">Прочитай вопросы, прослушай объявление дважды и отметь ответы.</p>
+<div class="panel"><div class="controls"><button class="primary" id="play">▶ Слушать объявление</button><button id="stop">Остановить</button></div><output id="audioStatus" aria-live="polite"></output><details><summary>Текст для педагога (если нет звука)</summary><p id="transcript"></p></details></div>
+<div class="quiz grid"></div><div class="controls"><button class="primary" data-check="listen">Проверить</button><button data-reset="listen">Заново</button></div><output class="quiz-result" aria-live="polite"></output><div class="next"><button class="primary" data-next="project">Мой робот →</button></div>
+</section>
+<section id="project" hidden>
+<h2>Design your robot</h2><p class="lead">Внеси данные из домашнего задания. Настрой внешний вид и умения робота, затем представь его преподавателю.</p>
+<div class="project">
+<div class="panel">
+<h3>Robot workshop</h3>
+<div class="fields">
+<label class="full">Robot name<input type="text" id="robotName" value="" maxlength="30" placeholder="Например, Bolt"></label>
+<label>Colour<select id="colour"><option value="#32a9a0">Green</option><option value="#5797df">Blue</option><option value="#f0ab54">Orange</option><option value="#ba8ce4">Purple</option><option value="#e77981">Red</option></select></label>
+<label>Base<select id="base"><option value="wheels">Wheels</option><option value="tracks">Tracks</option><option value="legs">Legs</option></select></label>
+<label>Speed (km/h)<input type="number" id="speed" min="1" max="30" value="9"></label>
+<label>Weight (kg)<input type="number" id="weight" min="1" max="20" value="4"></label>
+<label class="full">Battery life (min)<input type="number" id="battery" min="5" max="100" value="25"></label>
+</div>
+<h3 style="margin-top:14px">What can it do?</h3>
+<div class="ability-grid" id="abilities"></div>
+</div>
+<div class="panel">
+<div class="preview"><div class="robot" id="robot" data-base="wheels" aria-hidden="true"><div class="antenna"></div><div class="head"><div class="face"><i></i><i></i></div></div><div class="arm left"></div><div class="arm right"></div><div class="body"><div class="battery">POWER</div></div><div class="foot left"></div><div class="foot right"></div></div><div id="cardName">Your robot</div><div class="specs"><div><b id="cardSpeed"></b>Speed</div><div><b id="cardWeight"></b>Weight</div><div><b id="cardBattery"></b>Battery life</div></div><p id="cardAbilities"></p></div>
+<h3 style="margin-top:13px">Race opponents</h3><p id="compareRobots" class="muted"></p><button id="saveCard">Сохранить карточку</button>
+</div>
+</div>
+<div class="panel"><h3>Present your robot</h3><p>Подготовь 5–7 предложений и представь робота на английском. Преподаватель играет роль посетителя выставки. Ответь на два его вопроса и задай два своих.</p>
+<details><summary>Опоры для рассказа и диалога</summary><p>My robot is called … . It has got … . It can …, but it can't … . It usually … . It is … than … .</p><p>Have you got any …? Can your robot …? Which robot is faster?</p></details>
+<label for="speech"><b>My presentation (optional notes)</b></label><textarea id="speech" placeholder="Запиши ключевые слова или свой рассказ."></textarea>
+</div><div class="next"><button class="primary" data-next="exit">Итоги →</button></div>
+</section>
+<section id="exit" hidden>
+<h2>Mission complete</h2><p class="lead">Здесь сохраняется результат первой проверки каждого задания. Повторы нужны, чтобы разобрать ошибки.</p>
+<div class="metrics" id="scores"></div><div class="panel"><h3 id="total"></h3><p id="scoreNote"></p></div>
+<div class="panel linecheck"><h3>Now I can…</h3>
+<label><input type="checkbox" class="self"> Рассказать о роботе и его умениях.</label>
+<label><input type="checkbox" class="self"> Спросить о деталях и сравнить роботов.</label>
+<label><input type="checkbox" class="self"> Понять короткое сообщение.</label>
+<label><input type="checkbox" class="self"> Задать вопросы собеседнику без подсказки.</label>
+<label for="hard"><b>Что было самым трудным?</b></label><textarea id="hard" placeholder="Мой следующий шаг…"></textarea>
+</div>
+<div class="panel"><h3>After the Expo</h3><p>Сохрани карточку робота. Запиши короткое голосовое сообщение на английском (30–45 секунд) для друга. Расскажи о роботе и задай вопрос.</p><button id="downloadResult" class="primary">Сохранить итоги</button><output id="saveStatus" aria-live="polite"></output></div>
+<div class="next"><button data-next="project">← К своему роботу</button></div>
+</section>
+</main><footer>Robot Lab · Английский язык · 6 класс<br>Данные хранятся на странице до её перезагрузки. Скачай карточку и итоги, если хочешь их сохранить.</footer></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const tabs=[["start","Разминка"],["read","Чтение"],["review","Повторение"],["listen","Объявление"],["project","Мой робот"],["exit","Итоги"]];
+const robots=[{name:"Scout",speed:8,weight:3,battery:20},{name:"Spark",speed:12,weight:6,battery:10},{name:"Nova",speed:6,weight:5,battery:40}];
+const quiz={
+ read:[
+ ["When is the expo?",["Friday","Saturday","Sunday"],1,"В приглашении сказано «on Saturday»."],
+ ["Where is the expo?",["At the robotics club","At the library","At the stadium"],0,"Место встречи — robotics club."],
+ ["What must you bring?",["A map and a key","A battery and a cable","A robot and a picture"],2,"Bring your robot and a picture of it."]],
+ review:[
+ ["I usually ___ robots after school.",["am building","build","builds"],1,"Usually — привычное действие, Present Simple."],
+ ["Look! Leo ___ a robot now.",["tests","test","is testing"],2,"Now — действие происходит сейчас."],
+ ["___ you fix a robot?",["Can","Are","Do can"],0,"В вопросе с can ставим can перед подлежащим."],
+ ["The gate is on your left. ___ left.",["Turning","Turn","To turn"],1,"Для команды используем начальную форму глагола."],
+ ["We've got ___ wheels.",["any","a","some"],2,"Some обычно используется в утвердительных предложениях."],
+ ["Have you got ___ batteries?",["some","any","an"],1,"Any обычно используется в вопросах о наличии."],
+ ["Scout is 3 kg. Spark is 6 kg. Scout is ___ than Spark.",["lightest","light","lighter"],2,"Light → lighter. Than помогает сравнить две модели."],
+ ["Nova is 6 km/h. Spark is 12 km/h. Spark is ___ than Nova.",["faster","fast","fastest"],0,"Fast → faster."]],
+ listen:[
+ ["What time does the show start?",["10:00","10:30","11:30"],1,"The show starts at half past ten."],
+ ["Where do the teams meet?",["At the green gate","In Room 4","In Room 2"],2,"Meet your team in Room Two."],
+ ["What does Leo need?",["Two wheels","Two lights","Two motors"],0,"Leo needs two wheels."],
+ ["What should the robot do?",["Turn right and stop","Go straight and turn left","Go back and stop"],1,"Go straight and turn left."]]
+};
+const transcript="Hello, everyone! The robot show starts at half past ten. Meet your team in room two. Leo needs two wheels for his robot. In the first demo, your robot must go straight and turn left. Good luck!";
+const firstScores={};
+function navigate(id,updateHash=true) {
+ if(!tabs.some(t=>t[0]===id))id="start";
+ tabs.forEach(([key])=>{$("#"+key).hidden=key!==id;const b=$('nav button[data-tab="'+key+'"]');b.toggleAttribute("aria-current",key===id);if(key===id)b.setAttribute("aria-current","page")});
+ if(id==="exit")renderScores();
+ if(updateHash && location.hash!=="#"+id)location.hash=id;
+ window.scrollTo(0,0);
+}
+$("nav").innerHTML=tabs.map(([id,n])=>'<button data-tab="'+id+'">'+n+'</button>').join("");
+$$("[data-tab]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.tab)));
+$$("[data-next]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.next)));
+window.addEventListener("hashchange",()=>navigate(location.hash.slice(1),false));
+$("#oldRobots").innerHTML=robots.map(r=>'<div class="card"><strong>'+r.name+'</strong>'+r.speed+' km/h<br>'+r.weight+' kg<br>'+r.battery+' min</div>').join("");
+$("#compareRobots").textContent=robots.map(r=>r.name+": "+r.speed+" km/h, "+r.weight+" kg, "+r.battery+" min").join("  •  ");
+Object.entries(quiz).forEach(([id,qs])=>{
+ $("#"+id+" .quiz").innerHTML=qs.map(([question,opts],i)=>'<div class="question"><b>'+(i+1)+'. '+question+'</b>'+opts.map((op,j)=>'<label><input type="radio" name="'+id+i+'" value="'+j+'"> <span>'+op+'</span></label>').join("")+'<p class="qfeedback" aria-live="polite"></p></div>').join("");
+});
+function result(id){return id==="listen"?$("#listen .quiz-result"):$("#"+id+" output")}
+function check(id){
+ const cards=$$("#"+id+" .question"),selected=cards.map(c=>c.querySelector("input:checked"));
+ if(selected.some(x=>!x)){result(id).textContent="Ответь на все вопросы, затем нажми «Проверить».";return}
+ let score=0;
+ cards.forEach((card,i)=>{let ok=Number(selected[i].value)===quiz[id][i][2];score+=Number(ok);card.classList.toggle("correct",ok);card.classList.toggle("incorrect",!ok);card.querySelector(".qfeedback").textContent=ok?"✓ Верно":"Попробуй ещё. "+quiz[id][i][3]});
+ if(!(id in firstScores))firstScores[id]=score;
+ result(id).textContent=score+" из "+cards.length+" верно. "+(score===cards.length?"Отлично!":"Разбери ошибки и попробуй снова.");
+}
+function reset(id){$$("#"+id+" input[type=radio]").forEach(x=>x.checked=false);$$("#"+id+" .question").forEach(c=>{c.classList.remove("correct","incorrect");c.querySelector(".qfeedback").textContent=""});result(id).textContent=""}
+$$("[data-check]").forEach(b=>b.addEventListener("click",()=>check(b.dataset.check)));
+$$("[data-reset]").forEach(b=>b.addEventListener("click",()=>reset(b.dataset.reset)));
+$("#transcript").textContent=transcript;
+$("#play").addEventListener("click",()=>{
+ if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){$("#audioStatus").textContent="Звук недоступен. Попроси педагога прочитать текст.";return}
+ speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(transcript);u.lang="en-GB";u.rate=.83;let voices=speechSynthesis.getVoices();let voice=voices.find(v=>v.lang==="en-GB")||voices.find(v=>v.lang.startsWith("en"));if(voice)u.voice=voice;
+ u.onstart=()=>$("#audioStatus").textContent="Воспроизводится…";u.onend=()=>$("#audioStatus").textContent="Готово. Можно прослушать ещё раз.";u.onerror=()=>$("#audioStatus").textContent="Если звука нет, педагог может прочитать текст.";
+ $("#audioStatus").textContent="Запуск аудио…";speechSynthesis.speak(u)
+});
+$("#stop").addEventListener("click",()=>{if("speechSynthesis"in window)speechSynthesis.cancel();$("#audioStatus").textContent="Остановлено."});
+const skills=["fix a robot","read a map","build a bridge","find a key","open a gate","fly a drone"];
+$("#abilities").innerHTML=skills.map((s,i)=>'<label><input type="checkbox" value="'+s+'" '+(i===0||i===3?"checked":"")+'> '+s+'</label>').join("");
+const abilities=()=> $$("#abilities input:checked").map(i=>i.value);
+function value(id){let e=$("#"+id),n=e.valueAsNumber;return Number.isFinite(n)&&n>=Number(e.min)&&n<=Number(e.max)?String(n):"—"}
+function updateRobot(){
+ $("#robot").style.setProperty("--paint",$("#colour").value);$("#robot").dataset.base=$("#base").value;
+ $("#cardName").textContent=$("#robotName").value.trim()||"Your robot";
+ $("#cardSpeed").textContent=value("speed")+" km/h";$("#cardWeight").textContent=value("weight")+" kg";$("#cardBattery").textContent=value("battery")+" min";
+ $("#cardAbilities").textContent=abilities().length?"Can "+abilities().join(", "):"Choose its abilities";
+}
+$$(".project input,.project select").forEach(e=>{e.addEventListener("input",updateRobot);e.addEventListener("change",updateRobot)});
+function robotText(){return ["ROBOT EXPO", "Robot: "+($("#robotName").value.trim()||"Your robot"),"Colour: "+$("#colour").selectedOptions[0].textContent,"Base: "+$("#base").value,"Speed: "+value("speed")+" km/h","Weight: "+value("weight")+" kg","Battery life: "+value("battery")+" min","Abilities: "+abilities().join(", "),"","Presentation notes:",$("#speech").value].join("\n")}
+function download(name,content){let url=URL.createObjectURL(new Blob([content],{type:"text/plain;charset=utf-8"}));let a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+$("#saveCard").addEventListener("click",()=>download("my-robot.txt",robotText()));
+function renderScores(){
+ const parts=[["read","Чтение"],["review","Повторение"],["listen","Аудирование"]];
+ $("#scores").innerHTML=parts.map(([id,name])=>'<div class="card"><strong>'+(id in firstScores?firstScores[id]+"/"+quiz[id].length:"—")+'</strong>'+name+'</div>').join("");
+ let marked=parts.filter(([id])=>id in firstScores);
+ let sum=marked.reduce((s,[id])=>s+firstScores[id],0);
+ $("#total").textContent=marked.length===3?"Итог письменных заданий: "+sum+"/15":"Проверено разделов: "+marked.length+"/3";
+ $("#scoreNote").textContent=marked.length===3?"Обсуди с учителем ошибки и устную презентацию.":"Заверши чтение, повторение и аудирование, чтобы увидеть общий результат.";
+}
+$("#downloadResult").addEventListener("click",()=>{
+ renderScores();let scores=["read","review","listen"].map(id=>id+": "+(id in firstScores?firstScores[id]+"/"+quiz[id].length:"not completed")).join("\n");
+ let self=$$(".self").map(i=>(i.checked?"✓ ":"□ ")+i.parentElement.textContent.trim()).join("\n");
+ download("robot-expo-results.txt",robotText()+"\n\nFirst attempt scores\n"+scores+"\n\nSelf-assessment\n"+self+"\n\nNext step: "+$("#hard").value);$("#saveStatus").textContent="Файл итогов подготовлен к скачиванию.";
+});
+updateRobot();navigate(location.hash.slice(1),false);
+</script>
+</body></html>
